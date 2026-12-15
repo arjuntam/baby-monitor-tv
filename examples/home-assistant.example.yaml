@@ -1,0 +1,37 @@
+# Home Assistant package. Replace BOTH TV addresses and the event entity.
+rest_command:
+  baby_monitor_tv_state:
+    url: "http://192.0.2.10:7979/state"
+    method: GET
+    timeout: 5
+  baby_monitor_cry_popup:
+    url: "http://192.0.2.10:7979/notify"
+    method: POST
+    content_type: "application/json"
+    timeout: 8
+    payload: '{"id":"baby_sleep"}'
+
+automation:
+  - id: baby_monitor_cry_tv_popup
+    alias: "宝宝守护 · 摄像头报告哭声时显示小窗"
+    triggers:
+      - trigger: state
+        entity_id: event.replace_with_your_babycry_event
+    conditions:
+      - condition: template
+        value_template: >-
+          {{ trigger.to_state is not none
+             and trigger.to_state.state not in ['unknown', 'unavailable', 'none', '']
+             and (trigger.from_state is none or trigger.from_state.state != trigger.to_state.state)
+             and 0 <= (as_timestamp(now()) - as_timestamp(trigger.to_state.state, 0)) < 30 }}
+    actions:
+      - action: rest_command.baby_monitor_tv_state
+        response_variable: baby_tv
+      - condition: template
+        value_template: >-
+          {{ baby_tv.status == 200 and baby_tv.content is mapping
+             and baby_tv.content.screenOn | default(false) }}
+      - action: rest_command.baby_monitor_cry_popup
+      - delay: "00:02:00"
+    mode: single
+    max_exceeded: silent

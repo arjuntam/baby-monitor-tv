@@ -1,0 +1,7 @@
+# Merge into the existing streams map. Keep Xiaomi authorization on the server.
+# Replace YOUR_LOW_SOURCE and YOUR_HIGH_SOURCE with two existing go2rtc stream names.
+# LOW must supply video and audio. HIGH must already have HEVC video.
+streams:
+  xiaomi_cam_h264: "ffmpeg:YOUR_LOW_SOURCE#video=h264#width=848#height=480"
+  baby_camera_view: "ffmpeg:YOUR_LOW_SOURCE#video=h264#width=848#height=480#audio=opus"
+  xiaomi_cam_4k: "ffmpeg:YOUR_HIGH_SOURCE#video=copy#audio=opus"
