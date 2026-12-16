@@ -175,7 +175,7 @@ public final class Watch extends Service implements Feed.Listener {
       if (since == 0) since = now;
       if (feed == null && now >= again) {
         detector = new Motion();
-        feed = new Feed(host, null, false, this);
+        feed = new Feed(host, Setup.stream(this, true, false), null, false, this);
         feed.start();
       }
       Feed f = feed;

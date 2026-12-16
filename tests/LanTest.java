@@ -24,6 +24,28 @@ public class LanTest {
           "10.0.0.1:8080:8080",
           "https://10.0.0.1"
         }) if (!Lan.endpoint(invalid).isEmpty()) throw new AssertionError(invalid);
-    System.out.println("LAN input tests passed");
+    for (String bad :
+        new String[] {
+          "a&video=x",
+          "rtsp://user@cam",
+          "../../a",
+          "name?x",
+          "with space",
+          "a#x",
+          "a%0a",
+          "a".repeat(65)
+        }) {
+      if (Lan.validStream(bad)) throw new AssertionError(bad);
+    }
+    for (boolean preview : new boolean[] {true, false}) {
+      if (!Lan.stream("cam-1.a_2", "", preview, false).equals("cam-1.a_2"))
+        throw new AssertionError();
+      if (!Lan.stream("cam", "", preview, true).isEmpty()) throw new AssertionError("wrong camera");
+      if (!Lan.stream("cam", "main", preview, true).equals("main")) throw new AssertionError();
+    }
+    if (!Lan.stream("", "", true, false).equals("xiaomi_cam_h264")
+        || !Lan.stream("", "", false, false).equals("baby_camera_view")
+        || !Lan.stream("", "", false, true).equals("xiaomi_cam_4k")) throw new AssertionError();
+    System.out.println("LAN input and stream selection tests passed");
   }
 }

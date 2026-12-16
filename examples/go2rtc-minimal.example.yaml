@@ -1,0 +1,8 @@
+# 在现有 streams 下添加 nursery，保留原摄像头配置。
+# 把 YOUR_SOURCE 换成 go2rtc 中已能播放的源名称，例如 room_cam。
+# 需要 FFmpeg。电视 H.264 流名填 nursery，4K 和 HA 先留空。
+streams:
+  nursery: "ffmpeg:YOUR_SOURCE#video=h264#width=848#height=480#audio=opus"
+
+# 源没有声音时，用下面这行替代上面的 nursery 行，切勿重复定义。
+#  nursery: "ffmpeg:YOUR_SOURCE#video=h264#width=848#height=480"

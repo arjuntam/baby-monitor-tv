@@ -82,7 +82,9 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
     root.setBackgroundColor(Color.BLACK);
     surface = new SurfaceView(this);
     panel = new Panel(this, false);
-    panel.auto = getSharedPreferences("prefs", 0).getBoolean("high", true);
+    panel.auto =
+        !Setup.stream(this, false, true).isEmpty()
+            && getSharedPreferences("prefs", 0).getBoolean("high", true);
     panel.motion = getSharedPreferences("prefs", 0).getBoolean("motion", true);
     root.addView(surface);
     root.addView(panel);
@@ -186,6 +188,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
     Feed next =
         new Feed(
             Setup.host(this),
+            Setup.stream(this, false, u),
             surface.getHolder().getSurface(),
             u,
             new Feed.Listener() {
@@ -283,6 +286,10 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
           setMute(!panel.muted);
           break;
         case 1:
+          if (Setup.stream(this, false, true).isEmpty()) {
+            notice("仅有流畅画面，请在连接设置中填写 4K 流名");
+            break;
+          }
           panel.auto = !panel.auto;
           getSharedPreferences("prefs", 0).edit().putBoolean("high", panel.auto).apply();
           play(panel.auto);

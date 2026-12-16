@@ -1,10 +1,54 @@
 # 宝宝守护 · Baby Monitor TV
 
-在 Android TV 上看节目时，长按一个闲置键，在右上角看一眼摄像头。小窗默认静音，30 秒后收起。双击同一个键切到全屏，按返回键继续看节目。
+想看看房间里的宝宝，手里的遥控器就够了。长按闲置键，右上角出现 30 秒静音小窗。双击看全屏，按返回继续看节目。
 
-**社区版 2.0 · 源码发布 · Android 12+ · [MIT](LICENSE)**
+**[下载 Android TV 测试版 APK](https://github.com/arjuntam/baby-monitor-tv/releases/download/v2.0.1-beta1/baby-monitor-tv-2.0.1-beta1.apk)**　·　[新手整合包](https://github.com/arjuntam/baby-monitor-tv/releases/download/v2.0.1-beta1/baby-monitor-tv-2.0.1-beta1-starter.zip)　·　[复制给 AI 的安装提示词](prompts/README.md)　·　[Release 说明](https://github.com/arjuntam/baby-monitor-tv/releases/tag/v2.0.1-beta1)　·　[校验](downloads/README.md)　·　[MIT](LICENSE)
 
-[搭建与排错](docs/setup.md) · [遥控器改键](docs/key-mapper.md) · [哭声联动](docs/home-assistant.md) · [参与开发](CONTRIBUTING.md)
+适用 Android 12 及以上，需有一台运行 go2rtc 的设备提供视频。已有兼容视频流可直接安装，**不需要自己编译**。遥控器改键需 Key Mapper，哭声联动才需要 Home Assistant（HA）。
+
+[![电视小窗示意，点击查看模拟器截图](docs/images/mini-tv.jpg)](docs/images/mini.jpg)
+
+| 全屏控制栏 | 首次连接设置 | 预览中断与重连 |
+| :---: | :---: | :---: |
+| [![全屏播放](docs/images/full-tv.jpg)](docs/images/full.jpg) | [![视频地址和流名](docs/images/setup-tv.jpg)](docs/images/setup.jpg) | [![画面中断提示](docs/images/offline-tv.jpg)](docs/images/offline.jpg) |
+
+点击样机查看无边框截图。界面截自本仓库 APK 在 Android TV 12 模拟器上的运行画面。火车和空婴儿床是 AI 生成的测试素材，外框参考索尼 A80J 绘制，仅作展示。图中地址属于模拟器，请换成自己的服务器地址。
+
+## 第一次来，选最接近你家的情况
+
+| 我现在有什么 | 下一步 |
+| --- | --- |
+| 还没买设备，或只有电视和摄像头 | [先判断兼容性](prompts/README.md#buy)。先试电视原有功能，没有常开设备时不要急着买配件 |
+| go2rtc 已能输出 H.264 848 × 480 | [直接装 APK](prompts/README.md#apk)，填地址和流名 |
+| 有 HA，能在手机看，电视还看不了 | [让 AI 帮忙检查 HA 和 go2rtc](prompts/README.md#ha) |
+| 没有 HA，有 NAS、迷你主机或常开电脑 | [单独部署 go2rtc](prompts/README.md#nas) |
+| 全屏能看了，还想在其他节目上弹小窗 | [给遥控器加长按和双击](prompts/README.md#remote) |
+| 想在摄像头报告哭声时弹窗 | [检查 HA 事件并配置联动](prompts/README.md#cry) |
+| 已安装，出现黑屏、没声音或无法切换 4K | [按症状排查](prompts/README.md#fix) |
+
+## 不知道什么是 go2rtc？复制这段话给 AI
+
+点代码块右上角复制，粘贴给 WorkBuddy、豆包等助手。无需提前填地址。助手读不了链接时，可以直接复制 [无需联网读取的完整提示词](prompts/start.txt)。
+
+```text
+我想在客厅看电视时，按遥控器就能看到房间里的摄像头。
+请读 https://github.com/arjuntam/baby-monitor-tv
+安装向导 https://raw.githubusercontent.com/arjuntam/baby-monitor-tv/main/prompts/start.txt
+第一轮只问电视型号与系统、摄像头型号、有没有 HA、go2rtc、NAS 或常开电脑。
+不知道的教我查。先判断能否用原有设备，优先用 Releases 的 APK，不要让我编译或盲买。
+电视需 Android 12+。先验证 go2rtc 能提供 H.264 848×480，填地址和流名看全屏。
+之后按需配遥控器小窗、4K 和哭声提醒。看不到我的设备就一次教一步，等我反馈。
+只操作我授权的设备，修改前备份，重启前先征求同意。不索取密码、令牌、
+验证码或家庭画面，不开公网端口。打不开链接就请我粘贴 prompts/start.txt。
+```
+
+## 只想先看到画面
+
+1. 确认电视能访问 go2rtc 的 HTTP 接口。用现有的 **H.264 848 × 480** 流，或按 [单路配置示例](examples/go2rtc-minimal.example.yaml) 准备名为 `nursery` 的视频流。先不需要 4K、HA、Key Mapper 或 PiPup。
+2. [下载 2.0.1-beta1](https://github.com/arjuntam/baby-monitor-tv/releases/download/v2.0.1-beta1/baby-monitor-tv-2.0.1-beta1.apk) 到电脑，用 U 盘或电视文件管理器安装。首次打开填 **go2rtc 的内网 IPv4**（默认 1984）和 **H.264 流名**（如 `nursery`），4K 和 HA 先留空。摄像头地址、米家分享链接和 HA 网页地址不能直接填。
+3. 选「保存并查看」。确认画面持续刷新，返回再打开一次。然后按需看 [详细搭建与排错](docs/setup.md)、[遥控器改键](docs/key-mapper.md) 和 [哭声联动](docs/home-assistant.md)。
+
+全屏按方向下键显示控制栏，左右选择、确认执行。可以开声音、切换画质、裁切、开关活动提醒、重新连接和修改设置。每次进入默认静音。只填 H.264 流名时不会自动请求其他摄像头的 4K 画面。
 
 ## 先看需要什么
 
@@ -19,15 +63,6 @@
 
 **播放依赖 go2rtc。** 可装在 NAS、独立主机或 HA 虚拟机中。只要视频服务独立运行，手动查看不要求 HA。如果关掉承载 go2rtc 的虚拟机，视频也会停。小米接入按 [上游说明](https://github.com/AlexxIT/go2rtc/blob/v1.10.0/internal/xiaomi/README.md) 要在每次新建摄像头连接时联网获取密钥，视频在局域网传输。电视端没有米家登录入口。
 
-## 从零开始
-
-1. 在 go2rtc 里先确认低清和高清源可播放。按 [视频示例](examples/go2rtc.example.yaml) 配好三个流名。
-2. 按 [搭建指南](docs/setup.md) 编译并安装，首次运行输入 go2rtc 的内网 IPv4，暂时留空 HA。先确认全屏有画面。
-3. 授予悬浮窗权限，返回节目，按 [Key Mapper 教程](docs/key-mapper.md) 测试小窗和全屏。
-4. 可选，配置 [HA 自动化](docs/home-assistant.md)。不用哭声联动可跳过这一步。
-
-全屏按下方向键显示控制栏，左右选择、确认执行。支持声音开关、优先 4K / 流畅模式、裁切、活动提醒、重新连接及修改连接设置。每次进入默认静音。优先 4K 时先拉流畅画面，再尝试切换主流，切换失败可保留或退回流畅画面。以控制栏的解码分辨率为准。
-
 ## 提醒的边界
 
 - **持续活动** 默认开启。固定观察画面中下部偏左区域的亮度变化，明显活动持续约 4.5 秒并达到阈值时触发，连续连接下冷却 2 分钟。成人、被子、光影都可能影响判断。换机位要重新验证。没有做身份、翻身、呼吸或危险识别。
@@ -40,7 +75,7 @@
 | 组合 | 已验证 | 仍需验证 |
 | --- | --- | --- |
 | 家庭原型，国行索尼 XR-55A80J、Android 12、小米智能摄像机 4 4K、go2rtc、Key Mapper 4.7.2 | 123 快捷键、静音小窗、全屏返回、3840 × 2160 HEVC、声音、服务中断与恢复、手动运行 HA 动作 | 真实哭声端到端、活动误报率。HDMI 小窗曾在早期版本验证 |
-| 本仓库社区版 | 移除家庭地址，新增连接设置，独立包名。本地编译、签名校验、地址校验和模拟活动测试 | 社区版完整实机回归、其他电视、遥控器和机型、不同固件的后台限制 |
+| 2.0.1-beta1，Android TV 12 模拟器，go2rtc 1.10.0 | APK 安装、连接设置、单路 H.264 全屏及预览、其他应用上的静音小窗与自动收起、停流提醒和自动恢复、签名及 JVM 测试 | 本版实体电视和遥控器、4K 硬解和声音、实际 HA 事件、不同固件及待机策略 |
 
 欢迎通过 [Issues](https://github.com/arjuntam/baby-monitor-tv/issues) 报告适配结果，或提交 [Pull Request](CONTRIBUTING.md)。请使用合成测试素材，不要上传儿童影像、家庭配置、设备 ID 或令牌。
 

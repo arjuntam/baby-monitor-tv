@@ -24,7 +24,7 @@ final class Feed extends Thread {
     return SystemClock.elapsedRealtime();
   }
 
-  final String host;
+  final String host, stream;
   final Surface screen;
   final boolean ultra;
   final Listener sink;
@@ -36,9 +36,10 @@ final class Feed extends Thread {
   AudioTrack out;
   int channels;
 
-  Feed(String host, Surface s, boolean high, Listener l) {
+  Feed(String host, String stream, Surface s, boolean high, Listener l) {
     super(high ? "Nursery4K" : s == null ? "NurseryMotion" : "NurseryAVC");
     this.host = host;
+    this.stream = stream;
     screen = s;
     ultra = high;
     sink = l;
@@ -61,10 +62,7 @@ final class Feed extends Thread {
   }
 
   public void run() {
-    String src =
-        ultra
-            ? "xiaomi_cam_4k&video=h265"
-            : screen == null ? "xiaomi_cam_h264&video=h264" : "baby_camera_view&video=h264";
+    String src = stream + (ultra ? "&video=h265" : "&video=h264");
     try {
       conn =
           (HttpURLConnection)
