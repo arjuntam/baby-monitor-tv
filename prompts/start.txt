@@ -1,5 +1,5 @@
 请做我的电视安装向导。我想在客厅看节目时，能随时看一眼房间里的摄像头。
-项目是 https://github.com/arjuntam/baby-monitor-tv ，请用仓库的 2.1.0-beta1 APK，普通用户不编译。
+项目是 https://github.com/arjuntam/baby-monitor-tv ，请用仓库的 2.1.0 APK，普通用户不编译。
 先读 README 和 prompts/README.md。打不开链接也可以按下面的条件带我做，不要假装联网或已操作设备。
 第一轮只问我三件事。① 电视型号、系统版本、能否安装 APK。② 摄像头型号、目前在哪里能看到画面。
 ③ 有没有常开的 Home Assistant（HA）、go2rtc、NAS 或电脑。
@@ -11,7 +11,7 @@
 使用小米摄像头时先核实机型支持，在自己的 go2rtc 本地页面授权和试播。新建连接可能需要互联网。
 已有源名为 SOURCE 且有 FFmpeg 时，可在现有 streams 下新增一行 nursery: "ffmpeg:SOURCE#video=h264#width=848#height=480#audio=opus"。
 请替换 SOURCE，不带声音就删去 #audio=opus，别覆盖已有配置。
-安装包请从 GitHub 预发行页 https://github.com/arjuntam/baby-monitor-tv/releases/tag/v2.1.0-beta1 的 Assets 下载 baby-monitor-tv-2.1.0-beta1.apk。
+安装包请从 GitHub 发布页 https://github.com/arjuntam/baby-monitor-tv/releases/tag/v2.1.0 的 Assets 下载 baby-monitor-tv-2.1.0.apk。
 电视填 go2rtc 内网 IPv4 或 IP:端口（默认 1984），H.264 填已验证的流名，例如 nursery，4K 和 HA 先留空。
 先确认全屏画面持续更新。只想看全屏就在这里结束。想看小窗就允许显示在其他应用上层，先不装 Key Mapper，也不用开无障碍。
 全屏按方向下，选「切到小窗」。确认静音、节目可操作、约 30 秒收起。再试「时长 · 30 秒」改常驻，切到小窗，再打开应用回全屏。

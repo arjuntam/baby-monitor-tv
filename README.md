@@ -2,7 +2,7 @@
 
 宝宝睡着后，想看会儿电视，又惦记着房间里的动静？从电视桌面打开「宝宝守护」，全屏看一眼，或者把画面缩到节目右上角。小窗默认 30 秒，也能一直留着。
 
-**[下载 Android TV 测试版 APK](https://github.com/arjuntam/baby-monitor-tv/releases/download/v2.1.0-beta1/baby-monitor-tv-2.1.0-beta1.apk)**　·　[新手整合包](https://github.com/arjuntam/baby-monitor-tv/releases/download/v2.1.0-beta1/baby-monitor-tv-2.1.0-beta1-starter.zip)　·　[复制给 AI 的安装提示词](prompts/README.md)　·　[Release 说明](https://github.com/arjuntam/baby-monitor-tv/releases/tag/v2.1.0-beta1)　·　[校验](downloads/README.md)　·　[MIT](LICENSE)
+**[下载 Android TV 正式版 APK](https://github.com/arjuntam/baby-monitor-tv/releases/download/v2.1.0/baby-monitor-tv-2.1.0.apk)**　·　[新手整合包](https://github.com/arjuntam/baby-monitor-tv/releases/download/v2.1.0/baby-monitor-tv-2.1.0-starter.zip)　·　[复制给 AI 的安装提示词](prompts/README.md)　·　[Release 说明](https://github.com/arjuntam/baby-monitor-tv/releases/tag/v2.1.0)　·　[校验](downloads/README.md)　·　[MIT](LICENSE)
 
 适用 Android 12 及以上，需有一台运行 go2rtc 的设备提供视频。已有兼容视频流可直接安装，**不需要自己编译**。全屏和小窗都能用方向键和确认键操作，**无需 Key Mapper 或无障碍权限**。小窗需要悬浮窗权限。哭声联动需要 Home Assistant（HA）和可用的哭声事件。
 
@@ -52,7 +52,7 @@
 ## 只想先看到画面
 
 1. 确认电视能访问 go2rtc 的 HTTP 接口。用现有的 **H.264 848 × 480** 流，或按 [单路配置示例](examples/go2rtc-minimal.example.yaml) 准备名为 `nursery` 的视频流。先不需要 4K、HA、Key Mapper 或 PiPup。
-2. [下载 2.1.0-beta1](https://github.com/arjuntam/baby-monitor-tv/releases/download/v2.1.0-beta1/baby-monitor-tv-2.1.0-beta1.apk) 到电脑，用 U 盘或电视文件管理器安装。首次打开填 **go2rtc 的内网 IPv4**（默认 1984）和 **H.264 流名**（如 `nursery`），4K 和 HA 先留空。摄像头地址、米家分享链接和 HA 网页地址不能直接填。
+2. [下载 2.1.0](https://github.com/arjuntam/baby-monitor-tv/releases/download/v2.1.0/baby-monitor-tv-2.1.0.apk) 到电脑，用 U 盘或电视文件管理器安装。首次打开填 **go2rtc 的内网 IPv4**（默认 1984）和 **H.264 流名**（如 `nursery`），4K 和 HA 先留空。摄像头地址、米家分享链接和 HA 网页地址不能直接填。
 3. 选「保存并查看」。确认画面持续刷新，返回再打开一次。然后按需看 [详细搭建与排错](docs/setup.md)、[遥控器改键](docs/key-mapper.md) 和 [哭声联动](docs/home-assistant.md)。
 
 全屏按方向下键显示控制栏，左右选择、确认执行。可以开声音、切换画质、裁切、开关活动提醒、重新连接和修改设置。每次进入默认静音。只填 H.264 流名时不会自动请求其他摄像头的 4K 画面。
@@ -81,8 +81,8 @@
 
 | 组合 | 已验证 | 仍需验证 |
 | --- | --- | --- |
-| 家庭原型，国行索尼 XR-55A80J、Android 12、小米智能摄像机 4 4K、go2rtc、Key Mapper 4.7.2 | 123 快捷键、静音小窗、全屏返回、3840 × 2160 HEVC、声音、服务中断与恢复、手动运行 HA 动作 | 真实哭声端到端、活动误报率。HDMI 小窗曾在早期版本验证 |
-| 2.1.0-beta1，Android TV 12 模拟器，go2rtc 1.10.0 | 从 2.0.1-beta1 覆盖升级、H.264 全屏、小窗计时与常驻、重开回全屏、常驻时断流提醒与恢复、虚拟遥控器长按和双击、签名及 JVM 测试 | 本版实体电视和遥控器、4K 硬解和声音、实际 HA 事件、不同固件及待机策略 |
+| 家庭实测，国行索尼 XR-55A80J、Android 12、小米智能摄像机 4 4K、go2rtc、HA、Key Mapper 4.7.2 | 真实哭声联动和床内持续明显活动提醒均已在家中验证。另已验证 123 快捷键、静音小窗、全屏返回、3840 × 2160 HEVC、声音、断流与恢复。HDMI 小窗在早期版本验证 | 不同机位下的误报、漏报率和其他设备的兼容性 |
+| 社区版 2.1，Android TV 12 模拟器，go2rtc 1.10.0 | 覆盖升级、H.264 全屏、小窗计时与常驻、重开回全屏、常驻时断流提醒与恢复、虚拟遥控器长按和双击 | 社区版在实体电视上的内置改键、4K 硬解、音频、HDMI 和待机策略 |
 
 欢迎通过 [Issues](https://github.com/arjuntam/baby-monitor-tv/issues) 报告适配结果，或提交 [Pull Request](CONTRIBUTING.md)。请使用合成测试素材，不要上传儿童影像、家庭配置、设备 ID 或令牌。
 

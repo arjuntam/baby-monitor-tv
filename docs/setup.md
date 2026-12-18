@@ -51,15 +51,15 @@ ffprobe -v error -show_entries stream=codec_name,width,height,sample_rate 'http:
 
 ## 2 · 直接安装
 
-[下载测试 APK](https://github.com/arjuntam/baby-monitor-tv/releases/download/v2.1.0-beta1/baby-monitor-tv-2.1.0-beta1.apk)，请核对 [文件与签名说明](../downloads/README.md)。用 U 盘或文件管理器打开 APK，按电视提示允许本次安装。装完可以撤销文件管理器的安装权限。若不允许侧载，先确认型号限制。普通用户跳过下方开发选项。
+[下载正式版 APK](https://github.com/arjuntam/baby-monitor-tv/releases/download/v2.1.0/baby-monitor-tv-2.1.0.apk)，请核对 [文件与签名说明](../downloads/README.md)。用 U 盘或文件管理器打开 APK，按电视提示允许本次安装。装完可以撤销文件管理器的安装权限。若不允许侧载，先确认型号限制。普通用户跳过下方开发选项。
 
 <details>
-<summary>可选 · 用已授权的 ADB 安装测试版</summary>
+<summary>可选 · 用已授权的 ADB 安装正式版</summary>
 
 在下载 APK 的目录连接自己的电视，先用 `adb devices` 确认只连接了目标设备。完成后关闭不需要的调试连接。
 
 ```sh
-adb install -r baby-monitor-tv-2.1.0-beta1.apk
+adb install -r baby-monitor-tv-2.1.0.apk
 ```
 
 </details>
