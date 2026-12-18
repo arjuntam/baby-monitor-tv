@@ -1,0 +1,4 @@
+<resources>
+    <string name="remote_name">宝宝守护 · 遥控器快捷键</string>
+    <string name="remote_description">可选。允许接收系统按键事件，仅处理在宝宝守护里选定的闲置键。该键单击失效，长按切换静音小窗，双击打开全屏。不读取屏幕内容，不记录或上传按键。</string>
+</resources>

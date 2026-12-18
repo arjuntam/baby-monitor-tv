@@ -27,8 +27,8 @@ def fresh(name):
 def test():
     classes = fresh("tests")
     run("javac", "-encoding", "UTF-8", "-d", classes, "src/Lan.java",
-        "src/Motion.java", *sorted(Path("tests").glob("*.java")))
-    for name in ("LanTest", "MotionTest"):
+        "src/Motion.java", "src/PreviewTimer.java", "src/Gesture.java", *sorted(Path("tests").glob("*.java")))
+    for name in ("LanTest", "MotionTest", "PreviewTest"):
         run("java", "-cp", classes, "io.github.arjuntam.babymonitor." + name)
 
 

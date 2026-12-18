@@ -13,7 +13,9 @@ final class Panel extends View {
   final boolean mini;
   String reason = "宝宝睡眠", status = "正在连接", quality = "流畅", notice = "";
   boolean muted = true, crop = false, auto = true, controls = true, motion = true;
+  static final int COUNT = 7;
   int selected;
+  volatile boolean pinned;
   long expires;
   Bitmap preview;
 
@@ -85,8 +87,10 @@ final class Panel extends View {
       }
       mark(c, 12, 268, 40);
       label(c, reason, 59, 296, 21, reason.equals("宝宝睡眠") ? WHITE : PEACH, false);
-      label(c, "静音预览", 316, 296, 18, 0xffbfd0df, false);
-      float remaining = Math.max(0, Math.min(1, (expires - Feed.now()) / 30000f));
+      label(c, pinned ? "常驻 · 静音" : "静音预览", 334, 296, 18, 0xffbfd0df, false);
+      if (pinned) return;
+      float remaining =
+          Math.max(0, Math.min(1, (expires - Feed.now()) / (float) PreviewTimer.DURATION));
       pill(c, 24, 310, 420 * remaining, 3, 1.5f, MINT);
       postInvalidateDelayed(250);
       return;
@@ -108,11 +112,11 @@ final class Panel extends View {
       shade(c, 750, 1080, 0, 0xe5040c15);
       String[] buttons = {
         muted ? "打开声音" : "关闭声音",
+        "切到小窗",
+        pinned ? "时长 · 常驻" : "时长 · 30 秒",
         auto ? "优先 4K" : "流畅模式",
         crop ? "完整画面" : "铺满屏幕",
-        motion ? "活动提醒  开" : "活动提醒  关",
-        "重新连接",
-        "连接设置",
+        "更多设置",
         "返回节目"
       };
       for (int i = 0; i < buttons.length; i++) {
@@ -121,7 +125,15 @@ final class Panel extends View {
         pill(c, x, hit ? 892 : 898, 237, 80, 27, hit ? MINT : 0xe5193045);
         label(c, buttons[i], x + 118, hit ? 943 : 949, 28, hit ? INK : WHITE, true);
       }
-      label(c, "左右选择       确认切换       返回退出", 960, 1036, 21, 0xffbdd0dd, true);
+      String hint =
+          selected == 1
+              ? "小窗静音显示     再次打开宝宝守护回到全屏"
+              : selected == 2
+                  ? "按确认切换手动小窗时长     自动提醒单独弹出时显示 30 秒"
+                  : selected == 5
+                      ? "活动提醒     重新连接     连接设置     悬浮窗     遥控器"
+                      : "左右选择       确认切换       返回退出";
+      label(c, hint, 960, 1036, 21, 0xffbdd0dd, true);
     }
     if (!notice.isEmpty()) {
       pill(c, 617, 152, 686, 70, 35, 0xe912263b);

@@ -13,6 +13,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class Watch extends Service implements Feed.Listener {
   static Watch instance;
+  static final String PREVIEW = "preview";
   static final String CRY = "宝宝可能在哭", MOVE = "床内持续活动", OFF = "预览中断", NORMAL = "宝宝睡眠";
   Handler ui = new Handler(Looper.getMainLooper());
   volatile Feed feed;
@@ -24,6 +25,7 @@ public final class Watch extends Service implements Feed.Listener {
   volatile boolean alive = true;
   volatile String reason = "", alert = "", details = "";
   volatile long first, shown, lastMotion, lastCry;
+  long messageUntil;
   long since, again, lastAlert, sample, draw, cryUntil;
   boolean offline;
   int[] pixels = new int[460 * 260];
@@ -75,6 +77,7 @@ public final class Watch extends Service implements Feed.Listener {
   }
 
   public int onStartCommand(Intent i, int flags, int id) {
+    if (i != null && PREVIEW.equals(i.getAction()) && host != null) show(NORMAL);
     return START_STICKY;
   }
 
@@ -102,21 +105,29 @@ public final class Watch extends Service implements Feed.Listener {
   }
 
   void show(String title) {
-    if (!alive || !power.isInteractive()) return;
+    if (title.equals(NORMAL) && MainActivity.active != null) {
+      MainActivity.active.toPreview();
+      return;
+    }
+    present(title, title.equals(NORMAL));
+  }
+
+  boolean present(String title, boolean manual) {
+    if (!alive || !power.isInteractive()) return false;
     long n = Feed.now();
     if (title.equals(CRY)) {
       lastCry = n;
-      cryUntil = n + 30000;
+      cryUntil = n + PreviewTimer.DURATION;
     }
-    if (title.equals(MOVE) && n < cryUntil) return;
+    if (title.equals(MOVE) && n < cryUntil) return false;
     if (title.equals(MOVE)) lastMotion = n;
-    if (MainActivity.active != null) {
+    if (!manual && MainActivity.active != null) {
       MainActivity.active.notice(title.equals(OFF) ? "小窗预览流已中断，正在重连" : title);
-      return;
+      return false;
     }
     if (!Settings.canDrawOverlays(this)) {
       Log.e("Nursery", "Missing overlay");
-      return;
+      return false;
     }
     if (n < cryUntil) title = CRY;
     boolean fresh = popup == null;
@@ -142,7 +153,7 @@ public final class Watch extends Service implements Feed.Listener {
         wm.addView(p, lp);
       } catch (Exception e) {
         Log.e("Nursery", "Overlay unavailable", e);
-        return;
+        return false;
       }
       popup = p;
       shown = n;
@@ -151,12 +162,17 @@ public final class Watch extends Service implements Feed.Listener {
     p.animate().cancel();
     p.animate().alpha(1).translationY(0).setDuration(320).start();
     reason = p.reason = title;
-    p.expires = n + 30000;
+    messageUntil = title.equals(CRY) ? cryUntil : n + PreviewTimer.DURATION;
+    p.pinned =
+        PreviewTimer.pin(
+            manual, getSharedPreferences("prefs", 0).getBoolean("pinned", false), p.pinned);
+    p.expires = p.pinned ? 0 : n + PreviewTimer.DURATION;
     if (offline) p.status = "画面中断 · 正在重连";
     p.invalidate();
     ui.removeCallbacks(expiry);
-    ui.postDelayed(expiry, 30000);
+    if (!p.pinned) ui.postDelayed(expiry, PreviewTimer.DURATION);
     Log.i("Nursery", "Preview " + title);
+    return true;
   }
 
   void tick() {
@@ -172,6 +188,10 @@ public final class Watch extends Service implements Feed.Listener {
       offline = false;
       cryUntil = 0;
     } else {
+      if (popup != null && popup.pinned && now >= messageUntil && !NORMAL.equals(popup.reason)) {
+        popup.reason = reason = NORMAL;
+        popup.invalidate();
+      }
       if (since == 0) since = now;
       if (feed == null && now >= again) {
         detector = new Motion();
@@ -200,6 +220,7 @@ public final class Watch extends Service implements Feed.Listener {
         alert = "";
         if (popup != null && popup.reason.equals(OFF)) {
           popup.reason = reason = "预览已恢复";
+          messageUntil = now + 4500;
           popup.invalidate();
         }
       }

@@ -51,7 +51,7 @@ ffprobe -v error -show_entries stream=codec_name,width,height,sample_rate 'http:
 
 ## 2 · 直接安装
 
-[下载测试 APK](https://github.com/arjuntam/baby-monitor-tv/releases/download/v2.0.1-beta1/baby-monitor-tv-2.0.1-beta1.apk)，请核对 [文件与签名说明](../downloads/README.md)。用 U 盘或文件管理器打开 APK，按电视提示允许本次安装。装完可以撤销文件管理器的安装权限。若不允许侧载，先确认型号限制。普通用户跳过下方开发选项。
+[下载测试 APK](https://github.com/arjuntam/baby-monitor-tv/releases/download/v2.1.0-beta1/baby-monitor-tv-2.1.0-beta1.apk)，请核对 [文件与签名说明](../downloads/README.md)。用 U 盘或文件管理器打开 APK，按电视提示允许本次安装。装完可以撤销文件管理器的安装权限。若不允许侧载，先确认型号限制。普通用户跳过下方开发选项。
 
 <details>
 <summary>可选 · 用已授权的 ADB 安装测试版</summary>
@@ -59,7 +59,7 @@ ffprobe -v error -show_entries stream=codec_name,width,height,sample_rate 'http:
 在下载 APK 的目录连接自己的电视，先用 `adb devices` 确认只连接了目标设备。完成后关闭不需要的调试连接。
 
 ```sh
-adb install -r baby-monitor-tv-2.0.1-beta1.apk
+adb install -r baby-monitor-tv-2.1.0-beta1.apk
 ```
 
 </details>
@@ -88,7 +88,7 @@ adb install -r build/baby-monitor-tv.apk
 
 [![连接设置，图中示例地址不能照抄](images/setup-tv.jpg)](images/setup.jpg)
 
-打开「宝宝守护」，输入 go2rtc 的内网 IPv4 或 IP:端口，默认端口 1984。H.264 填第 1 步实际验证过的流名，HA 来源和 4K 先留空。按返回收起软键盘，再用方向键移到「保存并查看」，确认全屏画面持续更新。以后在全屏按方向下键，选择「连接设置」可以修改地址。
+打开「宝宝守护」，输入 go2rtc 的内网 IPv4 或 IP:端口，默认端口 1984。H.264 填第 1 步实际验证过的流名，HA 来源和 4K 先留空。按返回收起软键盘，再用方向键移到「保存并查看」，确认全屏画面持续更新。以后在全屏按方向下键，选择「更多设置 → 连接设置」可以修改地址。
 
 ## 3 · 测试小窗
 
@@ -98,7 +98,12 @@ adb install -r build/baby-monitor-tv.apk
 adb shell appops set io.github.arjuntam.babymonitor SYSTEM_ALERT_WINDOW allow
 ```
 
-按返回回到节目，按 [改键教程](key-mapper.md) 触发小窗。然后再按需接入 [哭声提醒](home-assistant.md)。
+1. 打开电视桌面的「宝宝守护」。按方向下键显示控制栏，左右选择，确认执行。
+2. 选「切到小窗」，检查右上角静音画面、原应用操作和约 30 秒后自动收起。如果从桌面打开应用，切小窗后可再进入想看的节目。
+3. 想一直看时，在全屏选择「时长 · 30 秒」，按确认改成「时长 · 常驻」，再选「切到小窗」。偏好会保留。待机或服务停止后小窗会关闭，唤醒后需手动打开。
+4. 再次从应用列表打开宝宝守护就能回到全屏，按返回可结束查看。小窗不接管方向键。自动提醒单独出现约 30 秒，已经常驻时只更新提示。
+
+[内置遥控器快捷键或 Key Mapper](key-mapper.md) 和 [哭声提醒](home-assistant.md) 都可跳过。
 
 ## 常见问题
 

@@ -5,6 +5,7 @@ import android.content.*;
 import android.graphics.*;
 import android.media.*;
 import android.os.*;
+import android.provider.Settings;
 import android.util.Log;
 import android.view.*;
 import android.widget.*;
@@ -13,6 +14,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
   static MainActivity active;
   final Handler h = new Handler(Looper.getMainLooper());
   Panel panel;
+  AlertDialog dialog;
   FrameLayout root;
   SurfaceView surface;
   AudioManager audio;
@@ -85,6 +87,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
     panel.auto =
         !Setup.stream(this, false, true).isEmpty()
             && getSharedPreferences("prefs", 0).getBoolean("high", true);
+    panel.pinned = getSharedPreferences("prefs", 0).getBoolean("pinned", false);
     panel.motion = getSharedPreferences("prefs", 0).getBoolean("motion", true);
     root.addView(surface);
     root.addView(panel);
@@ -267,6 +270,132 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         900);
   }
 
+  void showDialog(AlertDialog.Builder builder) {
+    if (stopped || isFinishing()) return;
+    if (dialog != null) dialog.dismiss();
+    dialog = builder.create();
+    dialog.setOnDismissListener(
+        d -> {
+          if (dialog == d) dialog = null;
+          if (!stopped) {
+            panel.controls = true;
+            hide = Feed.now() + 8000;
+            panel.invalidate();
+          }
+        });
+    dialog.show();
+  }
+
+  void systemSettings(String action) {
+    try {
+      startActivity(new Intent(action));
+    } catch (ActivityNotFoundException | SecurityException e) {
+      notice("请在电视系统设置中手动授权");
+    }
+  }
+
+  void overlaySettings() {
+    showDialog(
+        new AlertDialog.Builder(this)
+            .setTitle(Settings.canDrawOverlays(this) ? "已允许悬浮窗" : "小窗需要悬浮窗权限")
+            .setMessage("在系统设置中允许宝宝守护显示在其他应用上层，再打开应用选择「切到小窗」。全屏观看无需此权限。")
+            .setNegativeButton("取消", null)
+            .setPositiveButton(
+                "去设置", (d, w) -> systemSettings(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)));
+  }
+
+  void toPreview() {
+    if (stopped || isFinishing()) return;
+    if (!Settings.canDrawOverlays(this)) {
+      overlaySettings();
+      return;
+    }
+    Watch service = Watch.instance;
+    if (service == null || !service.present(Watch.NORMAL, true)) {
+      notice("暂时无法打开小窗，请稍后重试");
+      return;
+    }
+    setMute(true);
+    finish();
+  }
+
+  void remoteSettings() {
+    String[] options = new String[RemoteKey.LABELS.length + 1];
+    options[0] = "关闭内置快捷键";
+    System.arraycopy(RemoteKey.LABELS, 0, options, 1, RemoteKey.LABELS.length);
+    showDialog(
+        new AlertDialog.Builder(this)
+            .setTitle("选一个闲置键 · 可选")
+            .setSingleChoiceItems(
+                options,
+                RemoteKey.selection(this) + 1,
+                (d, w) -> {
+                  if (w == 0) {
+                    RemoteKey.select(this, -1);
+                    d.dismiss();
+                    notice("已关闭内置快捷键");
+                    return;
+                  }
+                  int index = w - 1;
+                  showDialog(
+                      new AlertDialog.Builder(this)
+                          .setTitle(RemoteKey.LABELS[index] + " · 单击将失效")
+                          .setMessage(
+                              "长按开关静音小窗，双击打开全屏。请先停用其他改键工具的同键映射。无障碍服务可接收按键，只处理选定键，不读取屏幕或保存按键。可在此关闭。")
+                          .setNegativeButton("取消", null)
+                          .setPositiveButton(
+                              RemoteKey.instance == null ? "选择并前往无障碍设置" : "启用",
+                              (dlg, which) -> {
+                                RemoteKey.select(this, index);
+                                if (RemoteKey.instance == null)
+                                  systemSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+                                else notice("已选择 " + RemoteKey.LABELS[index]);
+                              }));
+                })
+            .setNegativeButton("取消", null));
+  }
+
+  void more() {
+    int index = RemoteKey.selection(this);
+    String remote =
+        index < 0 ? "关闭" : RemoteKey.LABELS[index] + (RemoteKey.instance == null ? " · 待授权" : "");
+    showDialog(
+        new AlertDialog.Builder(this)
+            .setTitle("更多设置")
+            .setItems(
+                new String[] {
+                  panel.motion ? "活动提醒 · 开" : "活动提醒 · 关",
+                  "重新连接",
+                  "连接设置",
+                  "悬浮窗权限" + (Settings.canDrawOverlays(this) ? " · 已允许" : " · 未允许"),
+                  "遥控器快捷键 · " + remote
+                },
+                (d, w) -> {
+                  switch (w) {
+                    case 0:
+                      panel.motion = !panel.motion;
+                      getSharedPreferences("prefs", 0)
+                          .edit()
+                          .putBoolean("motion", panel.motion)
+                          .apply();
+                      notice(panel.motion ? "床内持续活动时提醒" : "已关闭活动提醒，保留哭声提醒");
+                      break;
+                    case 1:
+                      play(panel.auto);
+                      break;
+                    case 2:
+                      openSetup();
+                      break;
+                    case 3:
+                      overlaySettings();
+                      break;
+                    case 4:
+                      remoteSettings();
+                      break;
+                  }
+                }));
+  }
+
   public boolean dispatchKeyEvent(KeyEvent event) {
     if (panel == null) return super.dispatchKeyEvent(event);
     int k = event.getKeyCode();
@@ -279,13 +408,22 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
     boolean visible = panel.controls;
     panel.controls = true;
     hide = Feed.now() + 8000;
-    if (k == 21 || k == 22) panel.selected = (panel.selected + (k == 21 ? 6 : 1)) % 7;
+    if (k == 21 || k == 22)
+      panel.selected = (panel.selected + (k == 21 ? Panel.COUNT - 1 : 1)) % Panel.COUNT;
     if (visible && (k == 23 || k == 66))
       switch (panel.selected) {
         case 0:
           setMute(!panel.muted);
           break;
         case 1:
+          toPreview();
+          break;
+        case 2:
+          panel.pinned = !panel.pinned;
+          getSharedPreferences("prefs", 0).edit().putBoolean("pinned", panel.pinned).apply();
+          notice(panel.pinned ? "常驻小窗 · 重新打开应用回到全屏" : "手动小窗将在 30 秒后关闭");
+          break;
+        case 3:
           if (Setup.stream(this, false, true).isEmpty()) {
             notice("仅有流畅画面，请在连接设置中填写 4K 流名");
             break;
@@ -294,20 +432,12 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
           getSharedPreferences("prefs", 0).edit().putBoolean("high", panel.auto).apply();
           play(panel.auto);
           break;
-        case 2:
+        case 4:
           panel.crop = !panel.crop;
           resize();
           break;
-        case 3:
-          panel.motion = !panel.motion;
-          getSharedPreferences("prefs", 0).edit().putBoolean("motion", panel.motion).apply();
-          notice(panel.motion ? "床内持续活动时提醒" : "已关闭活动提醒，保留哭声提醒");
-          break;
-        case 4:
-          play(panel.auto);
-          break;
         case 5:
-          openSetup();
+          more();
           break;
         case 6:
           finish();
@@ -318,6 +448,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
 
   protected void onStop() {
     stopped = true;
+    if (dialog != null) dialog.dismiss();
     if (active == this) active = null;
     stopFeed();
     h.removeCallbacksAndMessages(null);

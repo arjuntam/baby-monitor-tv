@@ -81,11 +81,13 @@ final class Gate extends Thread {
     JSONObject result = new JSONObject();
     if (request.startsWith("GET /state ")) {
       Feed f = app.feed;
+      Panel preview = app.popup;
       result
           .put("app", "BabyMonitor2")
           .put("screenOn", app.power.isInteractive())
           .put("overlay", Settings.canDrawOverlays(app))
-          .put("popup", app.popup != null)
+          .put("popup", preview != null)
+          .put("pinned", preview != null && preview.pinned)
           .put("lastPopup", app.reason)
           .put("firstFrameMs", app.first)
           .put("full", app.details)
